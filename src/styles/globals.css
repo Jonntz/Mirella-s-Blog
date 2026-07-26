@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Design tokens — Mirella's (mirellas-design-system.md §2/§13 + protótipo)
+   Cores como canais RGB "R G B" para habilitar utilitários de opacidade do
+   Tailwind (ex.: bg-primary/10). Tokens compostos (rgba/gradiente) à parte.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  --page: 244 241 234; /* #F4F1EA */
+  --surface: 255 255 255; /* #FFFFFF */
+  --bg-alt: 238 232 216; /* #EEE8D8 (Areia Clara) */
+  --border: 233 232 231; /* #E9E8E7 */
+
+  --ink: 36 22 16; /* #241610 */
+  --ink-muted: 113 104 100; /* #716864 */
+  --cafe: 99 58 44; /* #633A2C (secundária) */
+
+  --primary: 128 0 0; /* #800000 (Vinho) */
+  --fill: 128 0 0;
+  --fill-hover: 107 0 0; /* #6B0000 */
+
+  --accent: 184 134 11; /* #B8860B (Dourado) */
+  --accent-soft: 184 138 44; /* #B88A2C */
+
+  --footer-bg: 128 0 0;
+  --footer-muted: 224 214 184; /* #E0D6B8 (Areia) */
+  --footer-label: 224 214 184;
+
+  /* Compostos (usar via bg-[var(--nav-bg)] etc.) */
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --badge-bg: rgba(255, 255, 255, 0.92);
+  --badge-tint: rgba(128, 0, 0, 0.1);
+  --chip-bg: rgba(255, 255, 255, 0.72);
+  --ph1: #e0d6b8;
+  --ph2: #e7dfc6;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: 20 14 11; /* #140E0B */
+  --surface: 34 23 17; /* #221711 */
+  --bg-alt: 42 27 20; /* #2A1B14 */
+  --border: 59 42 34; /* #3B2A22 */
+
+  --ink: 245 239 228; /* #F5EFE4 */
+  --ink-muted: 179 167 157; /* #B3A79D */
+  --cafe: 224 214 184; /* #E0D6B8 */
+
+  --primary: 227 154 148; /* #E39A94 */
+  --fill: 158 30 30; /* #9E1E1E */
+  --fill-hover: 179 40 40; /* #B32828 */
+
+  --accent: 184 134 11; /* #B8860B (mantém o dourado) */
+  --accent-soft: 201 162 74; /* #C9A24A */
+
+  --footer-bg: 58 16 15; /* #3A100F */
+  --footer-muted: 224 214 184;
+  --footer-label: 224 185 106; /* #E0B96A */
+
+  --nav-bg: rgba(27, 18, 14, 0.85);
+  --badge-bg: rgba(27, 18, 14, 0.88);
+  --badge-tint: rgba(227, 154, 148, 0.16);
+  --chip-bg: rgba(20, 14, 11, 0.72);
+  --ph1: #2e1f18;
+  --ph2: #37261d;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: rgb(var(--page));
+    color: rgb(var(--ink));
+    font-family: theme('fontFamily.serif');
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Foco visível — outline Dourado (design-system §11). Nunca remover sem substituto. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: rgba(184, 134, 11, 0.24);
+  }
+
+  /* Placeholder de imagem (capas mock): xadrez quente. Usar classe .ph. */
+  .ph {
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--ph1) 0 12px,
+      var(--ph2) 12px 24px
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
