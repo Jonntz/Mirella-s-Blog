@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(yarn install *)",
+      "Bash(node_modules/.bin/next --version)",
+      "Bash(rm -f .pnp.cjs .pnp.loader.mjs && printf 'nodeLinker: node-modules\\\\n' > .yarnrc.yml && yarn install 2>&1 | tail -15 && echo \"=== next version ===\" && node_modules/.bin/next --version)",
+      "Bash(yarn build *)",
+      "Bash(PORT=3210 node_modules/.bin/next start -p 3210)",
+      "Bash(echo \"started pid $!\")",
+      "Bash(curl -s http://localhost:3210/)",
+      "Bash(kill 168186)",
+      "Bash(node -e \"console.log\\(require\\('./package.json'\\).type || 'commonjs'\\)\")",
+      "Bash(node -e \"console.log\\('@notionhq/client', require\\('@notionhq/client/package.json'\\).version\\)\")",
+      "Bash(yarn notion:check)",
+      "Bash(git check-ignore *)",
+      "Bash(git rm *)",
+      "Bash(node --env-file=.env /tmp/claude-1000/-home-jonatas-Documentos-mirella-blog/300c4f94-3f6b-472a-be68-6040ba12b745/scratchpad/find-cat.mjs)",
+      "Bash(node --env-file=.env scripts/_find-cat.mjs)",
+      "Bash(node -e \"const {Client}=require\\('./build/src'\\); const c=new Client\\({auth:'x'}\\); console.log\\('dataSources?', !!c.dataSources\\); console.log\\('methods:', c.dataSources?Object.keys\\(c.dataSources\\):'-'\\)\")",
+      "Bash(node --env-file=.env scripts/_ds.mjs)",
+      "Bash(rm -f scripts/_ds.mjs)",
+      "Bash(node --env-file=.env scripts/_count.mjs)",
+      "Bash(node -e \"const m=require\\('./build/src'\\); console.log\\('LogLevel:', m.LogLevel\\); console.log\\('exports:', Object.keys\\(m\\).filter\\(k=>/log/i.test\\(k\\)\\)\\)\")",
+      "Bash(node --env-file=.env scripts/seed-notion.mjs)",
+      "WebFetch(domain:www.linkedin.com)"
+    ],
+    "additionalDirectories": [
+      "/home/jonatas/Documentos/mirella-blog"
+    ]
+  }
+}

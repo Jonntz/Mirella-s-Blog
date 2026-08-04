@@ -27,7 +27,18 @@ export default function PostPage({ categories, post, related }: Props) {
 
   return (
     <Layout categories={categories}>
-      <Seo title={post.title} description={post.excerpt} ogType="article" />
+      <Seo
+        title={post.title}
+        description={post.excerpt}
+        ogType="article"
+        image={post.cover.src ?? undefined}
+        article={{ publishedTime: post.date, author: post.author, tags: post.tags }}
+        breadcrumb={[
+          { name: 'Início', path: '/' },
+          { name: post.category.name, path: `/categoria/${post.category.slug}` },
+          { name: post.title, path: `/post/${post.slug}` },
+        ]}
+      />
       <ReadingProgress progress={progress} />
 
       <article>

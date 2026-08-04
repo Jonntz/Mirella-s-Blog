@@ -31,7 +31,15 @@ export default function CategoryPage({ categories, category, posts, total }: Pro
 
   return (
     <Layout categories={categories}>
-      <Seo title={category.name} description={category.description} />
+      <Seo
+        title={category.name}
+        description={category.description}
+        breadcrumb={[
+          { name: 'Início', path: '/' },
+          { name: 'Categorias', path: '/categorias' },
+          { name: category.name, path: `/categoria/${category.slug}` },
+        ]}
+      />
 
       <Container className="pt-10">
         <Breadcrumb
