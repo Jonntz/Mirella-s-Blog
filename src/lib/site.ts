@@ -14,3 +14,7 @@ export const SITE_URL = (
 
 export const SITE_NAME = "Mirella's"
 export const AUTHOR_NAME = 'Mirella Ferreira de Oliveira'
+
+/** Dimensões fixas da imagem de compartilhamento gerada em /api/og-image/[slug]. */
+export const OG_IMAGE_WIDTH = 768
+export const OG_IMAGE_HEIGHT = 512

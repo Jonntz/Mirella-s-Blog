@@ -5,6 +5,10 @@ import { AUTHOR_NAME, SITE_NAME, SITE_URL } from '@/lib/site'
 const DEFAULT_DESC =
   'Conteúdo editorial de autoridade sobre gestão empresarial — finanças, estratégia, liderança, processos e mais.'
 
+// Dimensões reais de /public/og-image.png (fallback quando a página não tem capa própria).
+const DEFAULT_OG_WIDTH = 2048
+const DEFAULT_OG_HEIGHT = 1170
+
 type ArticleMeta = {
   /** Data de publicação em ISO (YYYY-MM-DD). */
   publishedTime: string
@@ -20,6 +24,8 @@ export function Seo({
   noIndex,
   ogType = 'website',
   image,
+  imageWidth,
+  imageHeight,
   article,
   breadcrumb,
 }: {
@@ -27,8 +33,11 @@ export function Seo({
   description?: string
   noIndex?: boolean
   ogType?: 'website' | 'article'
-  /** URL absoluta da imagem de compartilhamento; padrão = /og-image.png do site. */
+  /** URL (absoluta ou relativa ao site) da imagem de compartilhamento; padrão = /og-image.png. */
   image?: string
+  /** Dimensões reais de `image`, em pixels — habilita og:image:width/height (recomendado por Facebook/LinkedIn). */
+  imageWidth?: number
+  imageHeight?: number
   /** Metadados extras para `ogType="article"` (posts). */
   article?: ArticleMeta
   /** Trilha para o schema.org BreadcrumbList (opcional). */
@@ -44,6 +53,9 @@ export function Seo({
   // `image` pode vir como caminho relativo (ex.: proxy /api/notion-image/…) — precisa
   // ser absoluto em og:image/twitter:image/JSON-LD.
   const ogImage = !image ? `${SITE_URL}/og-image.png` : image.startsWith('http') ? image : `${SITE_URL}${image}`
+  const ogImageWidth = image ? imageWidth : DEFAULT_OG_WIDTH
+  const ogImageHeight = image ? imageHeight : DEFAULT_OG_HEIGHT
+  const ogImageType = image ? 'image/jpeg' : 'image/png'
 
   const websiteJsonLd = {
     '@context': 'https://schema.org',
@@ -100,6 +112,9 @@ export function Seo({
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical} />
       <meta property="og:image" content={ogImage} />
+      <meta property="og:image:type" content={ogImageType} />
+      {ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
+      {ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
       <meta property="og:locale" content="pt_BR" />
 
       <meta name="twitter:card" content="summary_large_image" />

@@ -3,6 +3,7 @@ import type { GetStaticPaths, GetStaticProps } from 'next'
 import type { Post, PostSummary } from '@/lib/data/types'
 import { getAllPostSlugs, getPostBySlug, getRelatedPosts } from '@/lib/data'
 import { getLayoutProps, REVALIDATE_SECONDS, type LayoutProps } from '@/lib/layout-props'
+import { OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '@/lib/site'
 import { Layout } from '@/components/layout/layout'
 import { Seo } from '@/components/seo'
 import { Container } from '@/components/ui/container'
@@ -31,7 +32,9 @@ export default function PostPage({ categories, post, related }: Props) {
         title={post.title}
         description={post.excerpt}
         ogType="article"
-        image={post.cover.src ?? undefined}
+        image={post.cover.src ? `/api/og-image/${post.slug}` : undefined}
+        imageWidth={post.cover.src ? OG_IMAGE_WIDTH : undefined}
+        imageHeight={post.cover.src ? OG_IMAGE_HEIGHT : undefined}
         article={{ publishedTime: post.date, author: post.author, tags: post.tags }}
         breadcrumb={[
           { name: 'Início', path: '/' },

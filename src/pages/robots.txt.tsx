@@ -7,9 +7,12 @@ export default function Robots() {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  // Só a busca (JSON, sem valor de indexação) fica de fora — os endpoints de
+  // imagem (/api/notion-image, /api/og-image) precisam ficar crawláveis para
+  // og:image funcionar em WhatsApp/Facebook/LinkedIn.
   const body = `User-agent: *
 Allow: /
-Disallow: /api/
+Disallow: /api/search
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `

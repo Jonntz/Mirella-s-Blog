@@ -15,7 +15,7 @@ export default function AboutPage({ categories }: Props) {
     <Layout categories={categories}>
       <Seo
         title="Sobre a autora"
-        description="Mirella Ferreira de Oliveira — bacharel em Gestão Empresarial, escreve sobre o encontro entre marketing, finanças e as decisões que tocam a operação de um negócio."
+        description="Mirella Ferreira de Oliveira — formada em Gestão Empresarial pela Fatec Cotia, escreve sobre estratégia, processos, marketing, finanças, operações e liderança."
       />
       <Container className="py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-prose">
@@ -36,25 +36,29 @@ export default function AboutPage({ categories }: Props) {
           </div>
 
           <div className="mt-9 flex flex-col gap-5 text-body leading-relaxed text-ink">
+            <p>Gestão não acontece apenas nas grandes decisões.</p>
             <p>
-              Mirella Ferreira de Oliveira é bacharel em Gestão Empresarial e escreve sobre o
-              que acontece quando a teoria da gestão encontra a rotina de quem, de fato, toca
-              um negócio.
+              Ela está nos processos que precisam funcionar, nas informações que precisam fazer
+              sentido, nos recursos que precisam ser bem utilizados e nas pequenas decisões que
+              sustentam uma operação inteira.
             </p>
             <p>
-              Seu interesse mora no encontro entre <strong>marketing e gestão</strong>: como
-              marca, preço e posicionamento conversam com caixa, processo e as decisões do dia
-              a dia — aquelas que raramente aparecem no organograma, mas definem o resultado.
+              Sou formada em Gestão Empresarial pela Fatec Cotia e criei a Mirella&apos;s para
+              explorar justamente esse lado mais prático da gestão.
             </p>
             <p>
-              Foi essa vontade de aproximar número e prática que deu origem a este espaço
-              editorial: textos diretos, sem jargão, para quem administra uma operação de perto
-              e precisa decidir com clareza.
+              Aqui, escrevo sobre estratégia, processos, marketing, finanças, operações e
+              liderança, conectando conceitos de gestão com situações que fazem parte do
+              cotidiano das organizações.
             </p>
             <p>
-              Por aqui você encontra conteúdo sobre Finanças, Estratégia, Liderança, Marketing e
-              Operações — publicado com regularidade e pensado para virar decisão, não só
-              leitura.
+              Minha formação também me proporcionou experiências práticas em projetos envolvendo
+              planejamento estratégico, análise de mercado, desenvolvimento de negócios,
+              marketing, operações, finanças e gestão de riscos.
+            </p>
+            <p>
+              Mais do que falar sobre gestão, quero entender como ela funciona quando sai do
+              papel e encontra a realidade.
             </p>
           </div>
 
