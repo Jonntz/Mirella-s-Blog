@@ -78,7 +78,7 @@ export default function PostPage({ categories, post, related }: Props) {
             label="capa do artigo · full-width"
             priority
             sizes="(max-width: 1280px) 100vw, 1184px"
-            className="mt-8 aspect-[21/9] w-full overflow-hidden rounded-xl"
+            className="mt-8 aspect-[3/2] w-full overflow-hidden rounded-xl"
           />
         </Container>
 
