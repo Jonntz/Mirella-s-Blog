@@ -3,7 +3,7 @@ import { themeInitScript } from '@/components/theme-provider'
 
 export default function Document() {
   return (
-    <Html lang="pt-BR">
+    <Html lang="pt-BR" data-scroll-behavior="smooth">
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#800000" />

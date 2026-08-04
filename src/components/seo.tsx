@@ -41,7 +41,9 @@ export function Seo({
   // e não deve gerar URLs indexadas separadas do conteúdo base.
   const cleanPath = router.asPath.split('?')[0].split('#')[0]
   const canonical = cleanPath === '/' ? `${SITE_URL}/` : `${SITE_URL}${cleanPath}`
-  const ogImage = image ?? `${SITE_URL}/og-image.png`
+  // `image` pode vir como caminho relativo (ex.: proxy /api/notion-image/…) — precisa
+  // ser absoluto em og:image/twitter:image/JSON-LD.
+  const ogImage = !image ? `${SITE_URL}/og-image.png` : image.startsWith('http') ? image : `${SITE_URL}${image}`
 
   const websiteJsonLd = {
     '@context': 'https://schema.org',

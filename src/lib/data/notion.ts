@@ -91,16 +91,24 @@ function peopleName(prop: any): string | undefined {
   return prop?.people?.[0]?.name
 }
 
-function filesUrl(prop: any): string | null {
-  const f = (prop?.files ?? [])[0]
-  return f ? (f.file?.url ?? f.external?.url ?? null) : null
+/**
+ * Caminho estável (não expira) para um arquivo hospedado no Notion — resolve
+ * a URL assinada fresca sob demanda via `/api/notion-image` (ver aquele
+ * arquivo para o porquê). Arquivos `external` (Unsplash etc.) não passam por
+ * aqui: já são permanentes.
+ */
+function proxyUrl(kind: 'page' | 'block', id: string): string {
+  return `/api/notion-image/${kind}/${id}`
 }
 
 function coverUrl(page: any): string | null {
   const p = findProp(page, ['Cover', 'Capa', 'Imagem', 'cover'])
-  const fromProp = filesUrl(p)
-  if (fromProp) return fromProp
-  return page?.cover?.external?.url ?? page?.cover?.file?.url ?? null
+  const f = (p?.files ?? [])[0]
+  if (f?.file?.url) return proxyUrl('page', page.id)
+  if (f?.external?.url) return f.external.url
+  if (page?.cover?.file?.url) return proxyUrl('page', page.id)
+  if (page?.cover?.external?.url) return page.cover.external.url
+  return null
 }
 
 /** Considera publicado quando não há checkbox de publicação (só oculta se `false`). */
@@ -171,7 +179,7 @@ function blocksToContent(blocks: any[]): ContentBlock[] {
       }
       case 'image': {
         const img = b.image
-        const src = img.file?.url ?? img.external?.url ?? ''
+        const src = img.file?.url ? proxyUrl('block', b.id) : (img.external?.url ?? '')
         const caption = plainFromRich(img.caption)
         const image: Extract<ContentBlock, { type: 'image' }> = {
           type: 'image',
