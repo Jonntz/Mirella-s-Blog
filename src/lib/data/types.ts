@@ -83,4 +83,10 @@ export interface DataSource {
   fetchCategories(): Promise<Category[]>
   fetchPostSummaries(): Promise<PostSummary[]>
   fetchPostBySlug(slug: string): Promise<Post | null>
+  /**
+   * Caminho rápido só para a URL da capa (sem corpo/blocos do post) — usado
+   * pelo endpoint de imagem de compartilhamento, onde latência é crítica
+   * (crawlers do WhatsApp/LinkedIn têm timeout curto).
+   */
+  fetchPostCoverUrl(slug: string): Promise<string | null>
 }

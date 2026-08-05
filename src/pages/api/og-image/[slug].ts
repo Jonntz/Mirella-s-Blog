@@ -1,12 +1,16 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import sharp from 'sharp'
-import { getPostBySlug } from '@/lib/data'
+import { getPostCoverBySlug } from '@/lib/data'
 import { OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '@/lib/site'
 
 /**
  * Imagem de compartilhamento (og:image/twitter:image) de um post: sempre
  * 768×512, redimensionada com `fit: contain` — nunca corta a capa, faz
  * letterbox com a cor de fundo do site quando a proporção original não é 3:2.
+ *
+ * Usa `getPostCoverBySlug` (não `getPostBySlug`): busca só a capa, sem body
+ * do post nem o banco inteiro — crawlers do WhatsApp/LinkedIn têm timeout
+ * curto, e o caminho "completo" chegou a levar 5s+ em produção.
  *
  * Busca a capa pelo próprio host da request (não por NEXT_PUBLIC_SITE_URL):
  * funciona tanto para a capa "crua" (Unsplash) quanto para a que passa pelo
@@ -25,8 +29,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const post = await getPostBySlug(slug)
-    const src = post?.cover.src
+    const src = await getPostCoverBySlug(slug)
     if (!src) {
       res.status(404).end('Not found')
       return

@@ -101,14 +101,24 @@ function proxyUrl(kind: 'page' | 'block', id: string): string {
   return `/api/notion-image/${kind}/${id}`
 }
 
-function coverUrl(page: any): string | null {
+/** Resolve o arquivo de capa "cru" (URL real, sem passar pelo proxy) — usado
+ * tanto pelo mapeamento normal (que decide se proxeia) quanto pelo caminho
+ * rápido do og-image (que já tem a página fresca em mãos e não precisa do
+ * proxy pra si mesmo). */
+function resolveCoverFile(page: any): { file: boolean; url: string } | null {
   const p = findProp(page, ['Cover', 'Capa', 'Imagem', 'cover'])
   const f = (p?.files ?? [])[0]
-  if (f?.file?.url) return proxyUrl('page', page.id)
-  if (f?.external?.url) return f.external.url
-  if (page?.cover?.file?.url) return proxyUrl('page', page.id)
-  if (page?.cover?.external?.url) return page.cover.external.url
+  if (f?.file?.url) return { file: true, url: f.file.url }
+  if (f?.external?.url) return { file: false, url: f.external.url }
+  if (page?.cover?.file?.url) return { file: true, url: page.cover.file.url }
+  if (page?.cover?.external?.url) return { file: false, url: page.cover.external.url }
   return null
+}
+
+function coverUrl(page: any): string | null {
+  const resolved = resolveCoverFile(page)
+  if (!resolved) return null
+  return resolved.file ? proxyUrl('page', page.id) : resolved.url
 }
 
 /** Considera publicado quando não há checkbox de publicação (só oculta se `false`). */
@@ -278,6 +288,33 @@ async function queryAll(databaseId: string): Promise<any[]> {
   }
 }
 
+/**
+ * Query filtrada (1ª página só, sem paginar) — usada pelo caminho rápido do
+ * og-image, que precisa de UMA página específica, não do banco inteiro.
+ */
+async function queryFiltered(databaseId: string, filter: any): Promise<any[]> {
+  try {
+    const res = await notion.databases.query({ database_id: databaseId, filter, page_size: 5 })
+    return res.results
+  } catch (e) {
+    const dsIds = childDataSourceIds(e)
+    if (dsIds.length) {
+      const groups = await Promise.all(
+        dsIds.map(async (id) => {
+          const res: any = await notionDataSources.request({
+            path: `data_sources/${id}/query`,
+            method: 'post',
+            body: { filter, page_size: 5 },
+          })
+          return res.results ?? []
+        })
+      )
+      return groups.flat()
+    }
+    throw e
+  }
+}
+
 // ---- mapeamento de páginas → tipos normalizados -----------------------------
 
 function mapCategory(page: any): Category {
@@ -354,6 +391,28 @@ function toSummary(post: Post): PostSummary {
   return { id, slug, title, excerpt, category, author, date, readingTime, cover }
 }
 
+/**
+ * Acha a URL da capa (fresca, sem proxy) de UM post via query filtrada pelo
+ * slug — sem paginar o banco inteiro nem buscar corpo/blocos. `null` quando o
+ * schema não tem a property Slug preenchida (post cai no slug derivado do
+ * título) — nesse caso o chamador cai para o caminho lento via `loadAll()`.
+ */
+async function fetchCoverFast(slug: string): Promise<string | null> {
+  for (const propName of ['Slug', 'slug']) {
+    try {
+      const results = await queryFiltered(POSTS_DB, {
+        property: propName,
+        rich_text: { equals: slug },
+      })
+      const page = results.find(isPublished)
+      if (page) return resolveCoverFile(page)?.url ?? null
+    } catch {
+      // nome/tipo de property não bate no schema — tenta a próxima variação
+    }
+  }
+  return null
+}
+
 export const notionSource: DataSource = {
   async fetchCategories() {
     return (await loadAll()).categories
@@ -363,5 +422,11 @@ export const notionSource: DataSource = {
   },
   async fetchPostBySlug(slug) {
     return (await loadAll()).posts.find((p) => p.slug === slug) ?? null
+  },
+  async fetchPostCoverUrl(slug) {
+    const fast = await fetchCoverFast(slug)
+    if (fast) return fast
+    const post = (await loadAll()).posts.find((p) => p.slug === slug)
+    return post?.cover.src ?? null
   },
 }

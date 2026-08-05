@@ -35,6 +35,9 @@ const mockSource: DataSource = {
   async fetchPostBySlug(slug) {
     return MOCK_POSTS.find((p) => p.slug === slug) ?? null
   },
+  async fetchPostCoverUrl(slug) {
+    return MOCK_POSTS.find((p) => p.slug === slug)?.cover.src ?? null
+  },
 }
 
 let cachedSource: DataSource | null = null
@@ -145,6 +148,12 @@ export async function getAllPostSlugs(): Promise<string[]> {
 export async function getPostBySlug(slug: string): Promise<Post | null> {
   const src = await getSource()
   return src.fetchPostBySlug(slug)
+}
+
+/** Só a URL (fresca, não-proxeada) da capa — rápido, sem corpo do post. Ver `/api/og-image`. */
+export async function getPostCoverBySlug(slug: string): Promise<string | null> {
+  const src = await getSource()
+  return src.fetchPostCoverUrl(slug)
 }
 
 /** Relacionados: mesma categoria (exclui o próprio), completando com recentes. */
