@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useRouter } from 'next/router'
 import Image, { type StaticImageData } from 'next/image'
 import { Check, Copy } from 'lucide-react'
+import { canonicalUrl } from '@/lib/site'
 import whatsappIcon from '@assets/whatsapp.png'
 import instagramIcon from '@assets/instagram.png'
 import facebookIcon from '@assets/facebook.png'
@@ -53,12 +55,12 @@ const NETWORKS: Network[] = [
 ]
 
 function useShare(title: string) {
-  const [url, setUrl] = useState('')
+  // Derivada da rota atual (não capturada no mount): entre dois posts o Next
+  // reaproveita a mesma instância da página, e uma URL guardada uma vez só
+  // ficava presa no primeiro post aberto. É a mesma URL do og:url.
+  const router = useRouter()
+  const url = canonicalUrl(router.asPath)
   const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    setUrl(window.location.href)
-  }, [])
 
   const items = useMemo(
     () => NETWORKS.map((n) => ({ ...n, resolvedHref: n.href({ url, title }) })),
@@ -67,7 +69,7 @@ function useShare(title: string) {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url || window.location.href)
+      await navigator.clipboard.writeText(url)
       setCopied(true)
       setTimeout(() => setCopied(false), 1800)
     } catch {

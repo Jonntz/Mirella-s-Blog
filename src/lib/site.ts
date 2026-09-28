@@ -12,6 +12,15 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 ).replace(/\/+$/, '')
 
+/**
+ * URL canônica de uma rota (sem query/hash) — a mesma usada em canonical/og:url.
+ * Paginação/ordenação (?page, ?sort) é client-side e não gera URL própria.
+ */
+export function canonicalUrl(asPath: string): string {
+  const path = asPath.split('?')[0].split('#')[0]
+  return path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`
+}
+
 export const SITE_NAME = "Mirella's"
 export const AUTHOR_NAME = 'Mirella Ferreira de Oliveira'
 

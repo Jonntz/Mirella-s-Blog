@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import { AUTHOR_NAME, SITE_NAME, SITE_URL } from '@/lib/site'
+import { AUTHOR_NAME, SITE_NAME, SITE_URL, canonicalUrl } from '@/lib/site'
 
 const DEFAULT_DESC =
   'Conteúdo editorial de autoridade sobre gestão empresarial — finanças, estratégia, liderança, processos e mais.'
@@ -46,10 +46,7 @@ export function Seo({
   const router = useRouter()
   const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — Gestão Empresarial`
 
-  // Canonical sem query/hash — paginação/ordenação (?page, ?sort) é client-side
-  // e não deve gerar URLs indexadas separadas do conteúdo base.
-  const cleanPath = router.asPath.split('?')[0].split('#')[0]
-  const canonical = cleanPath === '/' ? `${SITE_URL}/` : `${SITE_URL}${cleanPath}`
+  const canonical = canonicalUrl(router.asPath)
   // `image` pode vir como caminho relativo (ex.: proxy /api/notion-image/…) — precisa
   // ser absoluto em og:image/twitter:image/JSON-LD.
   const ogImage = !image ? `${SITE_URL}/og-image.png` : image.startsWith('http') ? image : `${SITE_URL}${image}`
