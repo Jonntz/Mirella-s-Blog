@@ -8,7 +8,9 @@ Reconstruído a partir do design do Claude Design (`Mirellas Blog.dc.html`) e do
 > A cada tarefa concluída, registrar aqui o que foi feito.
 
 ## Stack
-- **Next.js 14** (Pages Router, getStaticProps/ISR) + **React 18** + **TypeScript**.
+- **Next.js 16** (Pages Router, getStaticProps/ISR, Turbopack) + **React 18** + **TypeScript**.
+- **ESLint 9** em flat config (`eslint.config.mjs`) — `next lint` não existe mais no Next 16; `lint` roda `eslint .`.
+- **`sharp`** — otimização de imagem do Next + geração da imagem de compartilhamento (`/api/og-image`).
 - **Tailwind CSS** com tokens em CSS variables (tema claro/escuro).
 - **`@notionhq/client`** (API oficial) — ativado apenas quando as env vars existem.
 - **`lucide-react`** (ícones), **`github-slugger`** (slugs de TOC), fontes **Lora** + **IBM Plex Mono** via `next/font`.
@@ -36,6 +38,9 @@ A UI nunca fala direto com o Notion. Tudo passa por `src/lib/data/`:
 | `/sobre` | Sobre a autora |
 | `/404` | Não encontrada |
 | `/api/search` | Busca ⌘K |
+| `/api/notion-image/[kind]/[id]` | Proxy de arquivos do Notion (`page` = capa, `block` = imagem inline) |
+| `/api/og-image/[slug]` | Imagem de compartilhamento do post (768×512, sem corte) |
+| `/sitemap.xml`, `/robots.txt` | Gerados dinamicamente a partir de `NEXT_PUBLIC_SITE_URL` |
 
 > **Nota de rota:** paginação/ordenação são **client-side sincronizadas na URL** (`?page`, `?sort`) em vez
 > de rotas `/page/[n]` — cada página SSG carrega todos os resumos e fatia no cliente (hook
@@ -129,12 +134,37 @@ Tokens de cor em CSS variables: `:root` (claro) e `[data-theme="dark"]` (escuro)
 - [x] Nova rota **`/sobre`** (`src/pages/sobre.tsx`) — foto (AuthorAvatar), nome, papel e bio editorial + CTAs
   (LinkedIn / Ler artigos). **Texto provisório**: o LinkedIn bloqueia scraping (HTTP 999), então a bio foi escrita
   a partir do contexto conhecido (Gestão Empresarial + Marketing + posicionamento do blog); refinar com dados reais.
+  → Substituído pelo texto real da autora (ver abaixo).
+
+### SEO, segurança, Next 16 e compartilhamento ✅
+- [x] **Menu mobile não abria**: o drawer (`fixed inset-0`) estava dentro do `<header>` com `backdrop-blur`, que cria
+  containing block para `position: fixed` — o painel ficava preso à altura da navbar. `MobileMenu` agora é irmão do header.
+- [x] **SEO**: `seo.tsx` com canonical (sem `?page`/`?sort`), OG/Twitter completos (`og:image:width/height/type`),
+  JSON-LD (`WebSite` sempre; `Article` + `BreadcrumbList` em post/categoria); `sitemap.xml` e `robots.txt` dinâmicos
+  (só `/api/search` fica fora — os endpoints de imagem precisam ser crawláveis). **`NEXT_PUBLIC_SITE_URL`** obrigatória
+  em produção (configurada na Vercel como `https://www.mirellaferreira.com.br`); sem ela cai em `localhost:3000`.
+- [x] **Segurança**: headers em `next.config.js` (CSP, HSTS, X-Frame-Options, nosniff, Referrer/Permissions-Policy),
+  `poweredByHeader: false`. CSP usa `'unsafe-inline'` por causa do script anti-FOUC + dados de hidratação.
+- [x] **Next 14 → 16** (React 18 mantido, aceito pelo peer dep): ESLint flat config; `data-scroll-behavior="smooth"` no
+  `<Html>` (o Next 16 parou de neutralizar o `scroll-behavior: smooth` global na navegação); `tsconfig` com
+  `jsx: react-jsx` (exigido pelo Turbopack). Regra `react-hooks/set-state-in-effect` desligada (pegava padrões legítimos).
+- [x] **Links do Notion expiram (~1h)**: capas/imagens hospedadas no Notion passam por `/api/notion-image`, que resolve
+  a URL assinada fresca e retransmite os bytes (cache em memória 30min). Arquivos `external` (Unsplash) seguem diretos.
+- [x] **Imagem de compartilhamento**: `/api/og-image/[slug]` gera 768×512 com `fit: contain` (nunca corta).
+  Usa `getPostCoverBySlug` → query filtrada pela property `Slug` (não o `loadAll()` com corpo de todos os posts,
+  que levava 5s+ e estourava o timeout do crawler do WhatsApp). Capa na página do post em **3:2** (antes 21:9 cortava).
+- [x] **Compartilhamento preso no primeiro post**: `share.tsx` guardava `window.location.href` só no mount; entre dois
+  posts o Next reaproveita a página, então a URL não mudava. Agora é derivada de `router.asPath` via `canonicalUrl()`
+  (`src/lib/site.ts`), a mesma do `og:url`.
+- [x] **Viewport** declarado em `_app.tsx` via `next/head` (no `_document` duplicava a tag padrão do Next).
+- [x] **Autora**: nova foto em `assets/Mirella.jpg` (751×1000) e texto real da bio em `/sobre` (Fatec Cotia).
 
 ---
 
 ## Estado
-**Todas as fases concluídas.** Blog funcional em modo **mock** (`yarn dev`/`yarn build` verdes, 40 páginas).
-Para ligar o Notion, basta preencher `.env` conforme `NOTION-SETUP.md` — sem mudança de código.
+Blog no ar em **https://www.mirellaferreira.com.br** (Vercel, deploy automático a cada push na `main`),
+lendo do **Notion**. Sem as env vars do Notion, roda em modo **mock** (ver `NOTION-SETUP.md`).
+Atenção: o build com muitos workers pode tomar **rate limit do Notion (429)** — cada worker busca o banco inteiro.
 
 ---
 
@@ -144,3 +174,13 @@ yarn dev      # desenvolvimento (usa mock sem env vars do Notion)
 yarn build    # type-check + build SSG
 yarn start    # produção
 ```
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
